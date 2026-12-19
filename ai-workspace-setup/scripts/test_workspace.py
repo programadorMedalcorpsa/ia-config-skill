@@ -139,10 +139,15 @@ class WorkspaceTest(unittest.TestCase):
     def test_memory_allowlist(self):
         root = self.initialized()
         p = root / "03-Knowledge" / "SQL.md"
-        p.write_text("Conversión implícita\n", encoding="utf-8")
         m = Memory(self.vault)
-        self.assertEqual(m.read("03-Knowledge/SQL.md"), "Conversión implícita\n")
-        self.assertEqual(m.search("conversión")["matches"][0]["path"], "03-Knowledge/SQL.md")
+        # The read-only MCP returns the note's original line endings, on any OS.
+        for ending in ("\n", "\r\n"):
+            with self.subTest(ending=repr(ending)):
+                note = "Conversión implícita" + ending
+                p.write_bytes(note.encode("utf-8"))
+                self.assertEqual(m.read("03-Knowledge/SQL.md"), note)
+                self.assertEqual(m.search("conversión")["matches"][0]["path"], "03-Knowledge/SQL.md")
+                self.assertEqual(p.read_bytes(), note.encode("utf-8"))
         for path in ["../existing.md", "00-System/MemoryPolicy.md", "08-Integrations/Models.md",
                      "/etc/passwd", "03-Knowledge/../MEMORY.md", "03-Knowledge\\SQL.md", "C:/test"]:
             with self.assertRaises(ValueError):
