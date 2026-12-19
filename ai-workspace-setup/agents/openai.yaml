@@ -1,0 +1,14 @@
+interface:
+  display_name: AI Workspace Setup
+  short_description: Configura asistentes, conectores y memoria compartida
+  default_prompt: Usa $ai-workspace-setup para diagnosticar y configurar mi entorno
+    de IA.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
