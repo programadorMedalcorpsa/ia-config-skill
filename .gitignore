@@ -1,0 +1,32 @@
+# Artefactos y cachés locales
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.venv/
+venv/
+dist/
+build/
+*.zip
+
+# Entorno local, secretos y configuración
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.bak
+.claude/
+.codex/
+.obsidian/
+AI-Memory/
+claude_desktop_config.json
+mcp.json
+.mcp.json
+config.toml
+.DS_Store
+Thumbs.db
+
+# Instalador publicado junto a la fuente
+!downloads/skill.zip
