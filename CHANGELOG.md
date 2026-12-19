@@ -2,7 +2,7 @@
 
 ## 1.0.0 — 2026-12-18
 
-Primera propuesta de publicación de la skill completa en un repositorio.
+Primera versión de la skill completa publicada en GitHub.
 
 - Diagnóstico multiplataforma y configuración de conectores con consentimiento.
 - Memoria compartida en Obsidian con selección libre de bóveda.
@@ -11,4 +11,6 @@ Primera propuesta de publicación de la skill completa en un repositorio.
 - Preservación de Ponytail, subagentes e instrucciones existentes.
 - 14 pruebas locales con datos temporales, empaquetador reproducible y configuración de CI multiplataforma.
 
-La publicación, asignación de licencia y comprobación del workflow remoto están pendientes de decisión del propietario.
+- Validación explícita de notas Markdown con finales de línea LF y CRLF, conservando los bytes originales tanto en Windows como en Linux/macOS.
+
+Consulta GitHub Actions para el resultado de la matriz de CI. La decisión sobre la licencia queda pendiente del propietario.
