@@ -9,14 +9,14 @@ SKILL = ROOT / "ai-workspace-setup"
 REQUIRED = {
     "SKILL.md", "agents/openai.yaml", "assets/CLAUDE.md",
     "references/platforms.md", "references/connectors.md",
-    "references/orchestration.md", "references/memory.md",
+    "references/orchestration.md", "references/memory.md", "references/graphify.md",
     "scripts/workspace.py", "scripts/memory_mcp.py", "scripts/test_workspace.py",
 }
 
 
 def package(output):
     files = []
-    for p in sorted(SKILL.rglob("*")):
+    for p in sorted(SKILL.rglob("*"), key=lambda p: p.relative_to(SKILL).as_posix()):
         rel = p.relative_to(SKILL)
         if p.is_symlink():
             raise ValueError(f"No se admiten enlaces: {rel}")
@@ -34,13 +34,14 @@ def package(output):
         raise ValueError("Frontmatter inesperado.")
     output = Path(output).expanduser().resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_STORED) as z:
         for p, rel in files:
             # Stable entry metadata, no filesystem xattrs or user paths.
-            info = zipfile.ZipInfo("ai-workspace-setup/" + rel, (2026, 12, 18, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info = zipfile.ZipInfo("ai-workspace-setup/" + rel, (2026, 12, 21, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED
+            info.create_system = 3
             info.external_attr = 0o644 << 16
-            z.writestr(info, p.read_bytes())
+            z.writestr(info, p.read_text(encoding="utf-8").encode("utf-8"))
     with zipfile.ZipFile(output) as z:
         if z.testzip() is not None or set(z.namelist()) != {
             "ai-workspace-setup/" + name for name in names
@@ -52,4 +53,8 @@ def package(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default=str(ROOT / "dist" / "skill.zip"))
-    package(parser.parse_args().output)
+    parser.add_argument("--check", action="store_true", help="Compare reproducible build to downloads/skill.zip")
+    a = parser.parse_args()
+    package(a.output)
+    if a.check and Path(a.output).read_bytes() != (ROOT / "downloads" / "skill.zip").read_bytes():
+        parser.exit(1, "ZIP committed differs from reproducible build\n")
