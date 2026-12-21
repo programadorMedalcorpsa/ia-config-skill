@@ -11,6 +11,8 @@ REQUIRED = {
     "references/platforms.md", "references/connectors.md",
     "references/orchestration.md", "references/memory.md", "references/graphify.md",
     "scripts/workspace.py", "scripts/memory_mcp.py", "scripts/test_workspace.py",
+    "references/csharp.md", "references/csharp-quality-profile.xml",
+    "scripts/csharp_profile.py", "scripts/test_csharp_profile.py",
 }
 
 
@@ -22,7 +24,8 @@ def package(output):
             raise ValueError(f"No se admiten enlaces: {rel}")
         if any(part.startswith(".") or part == "__pycache__" for part in rel.parts):
             continue
-        if p.is_file() and p.suffix.lower() in (".md", ".py", ".yaml", ".svg"):
+        if p.is_file() and (p.suffix.lower() in (".md", ".py", ".yaml", ".svg")
+                            or rel.as_posix() == "references/csharp-quality-profile.xml"):
             files.append((p, rel.as_posix()))
     names = {name for _, name in files}
     if not REQUIRED <= names:
@@ -41,7 +44,8 @@ def package(output):
             info.compress_type = zipfile.ZIP_STORED
             info.create_system = 3
             info.external_attr = 0o644 << 16
-            z.writestr(info, p.read_text(encoding="utf-8").encode("utf-8"))
+            z.writestr(info, p.read_bytes() if rel == "references/csharp-quality-profile.xml"
+                       else p.read_text(encoding="utf-8").encode("utf-8"))
     with zipfile.ZipFile(output) as z:
         if z.testzip() is not None or set(z.namelist()) != {
             "ai-workspace-setup/" + name for name in names
