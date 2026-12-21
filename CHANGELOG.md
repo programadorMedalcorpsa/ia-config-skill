@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 1.1.0 — candidata, pendiente de aprobación
+- Graphify optativo: diagnóstico de comando, instalación aislada guiada y consultas de código local con alcance y consentimiento.
+- MCP 2026-07-28: discovery, metadatos por solicitud, resultado completo y rechazo explícito de versiones no compatibles; handshake legado conservado.
+- Arquitectura macOS y Rosetta, estado Python respecto a referencias de seguridad y aviso de soporte Intel.
+- Claude Explore Haiku, Auto Mode y Ponytail 5.4.0: controles y documentación actualizados, sin cambios automáticos de agentes.
+- CI Python 3.14.11/3.15.3 en tres sistemas; ZIP determinista sin compresión y finales LF, comprobación byte a byte.
+- No modifica bóvedas ni permisos; versión estable continúa siendo v1.0.0.
+
 ## 1.0.0 — 2026-12-18
 
 Primera versión de la skill completa publicada en GitHub.

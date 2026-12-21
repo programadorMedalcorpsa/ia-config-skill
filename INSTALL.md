@@ -1,6 +1,6 @@
 # Instalar AI Workspace Setup desde GitHub
 
-**Versión inicial:** v1.0.0. El instalador está disponible en [downloads/skill.zip](downloads/skill.zip) de la rama `main`. Cuando exista un release, utiliza la versión aprobada por tu organización.
+**Estable:** v1.0.0; **candidata:** v1.1.0 solo para revisión. El ZIP de esta rama está en [downloads/skill.zip](downloads/skill.zip). Para uso general, descargar la versión aprobada desde Releases; no instalar una candidata en producción.
 
 > Repositorio: https://github.com/programadorMedalcorpsa/ia-config-skill. Si es privado, inicia sesión y solicita acceso al propietario. Verifica qué release está disponible; el instalador también está en la carpeta `downloads/` del repositorio.
 
@@ -175,3 +175,6 @@ La configuración local de Obsidian se realiza en el equipo del usuario. Las ver
 - Codex Skills: https://learn.chatgpt.com/docs/build-skills
 
 La disponibilidad de menús y capacidades puede variar según versión, plan y políticas. La instalación y autenticación en las cuentas de los compañeros deben comprobarse allí.
+
+## Novedades de la candidata v1.1.0
+Validar primero el intérprete local: Python 3.14.11 o parche posterior comprobado. La matriz CI cubre también 3.15.3. Graphify es optativo y utiliza un entorno separado con 3.14. Leer [guía Graphify](ai-workspace-setup/references/graphify.md), preparar la instalación, registro y alcance de indexación por separado; no ejecutar sin aprobación. Mantener la bóveda elegida, los conectores y subagentes previos. Verificar [orquestación y Auto Mode](ai-workspace-setup/references/orchestration.md) y [arquitectura](ai-workspace-setup/references/platforms.md) antes de actualizar. Para verificar el ZIP desde el código fuente: `python tools/package_skill.py --check`.

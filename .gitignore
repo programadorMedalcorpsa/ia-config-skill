@@ -30,3 +30,9 @@ Thumbs.db
 
 # Instalador publicado junto a la fuente
 !downloads/skill.zip
+
+# Graphify: local derived data; never commit graphs or query logs.
+graphify-out/
+.graphify/
+.graphifyrc
+graphify-queries.log

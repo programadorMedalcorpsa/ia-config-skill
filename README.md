@@ -1,5 +1,7 @@
 # AI Workspace Setup
 
+> v1.1.0 candidata de desarrollo; v1.0.0 permanece estable. No es un release publicado.
+
 Skill multiplataforma para diagnosticar y configurar un entorno de asistentes de inteligencia artificial. Centraliza las instrucciones de trabajo, integra herramientas de colaboración y utiliza una bóveda de Obsidian elegida por cada usuario como segunda memoria compartida.
 
 > Proyecto independiente. No es un producto oficial de OpenAI, Anthropic, Atlassian, Superhuman u Obsidian. La disponibilidad de funciones depende del cliente, modelo, plan, versión y permisos.
@@ -8,6 +10,7 @@ Skill multiplataforma para diagnosticar y configurar un entorno de asistentes de
 
 - Detecta el proveedor, cliente, modelo efectivo y capacidades disponibles, sin confundir una instalación local con una sesión activa.
 - Diagnostica Atlassian (Jira/Confluence), Coda y Superhuman Docs. Conserva las conexiones existentes y solicita aprobación antes de incorporar una nueva.
+- Diagnostica Graphify opcional para consultas de código local; no indexa la bóveda ni instala sin permiso.
 - Verifica Ponytail en Claude Code y Codex. Conserva plugins, hooks y subagentes existentes.
 - Aplica opcionalmente una política específica de Claude Code: Sonnet como arquitecto principal, Explore con Haiku para toda exploración y respuestas breves. Comprueba los modelos efectivos; no los cambia automáticamente.
 - Inicializa una segunda memoria en la bóveda de Obsidian seleccionada por el usuario. La ruta no tiene valor predeterminado ni depende de letras de unidad o nombres personales.
@@ -48,7 +51,7 @@ Ponytail complementa la orquestación en los clientes CLI que lo admiten. Las no
 ## Requisitos
 
 - Un cliente compatible con skills o capacidad de ejecutar el procedimiento guiado.
-- Python 3.9 o posterior en el equipo local para los scripts incluidos (solo biblioteca estándar, sin instalar paquetes pip).
+- Python 3.14 actualizado recomendado (scripts compatibles con 3.11+) en el equipo local para los scripts incluidos (solo biblioteca estándar, sin instalar paquetes pip).
 - Obsidian y una bóveda existente si se desea habilitar la memoria. La orquestación de Claude no requiere Obsidian.
 - Autorización de la organización para conectar cuentas o compartir notas. Los usuarios completan OAuth mediante el proveedor, no mediante el chat.
 
@@ -193,7 +196,8 @@ Si la memoria previa está en otra ubicación o usa otro nombre, no se migra aut
     │   ├── platforms.md
     │   ├── connectors.md
     │   ├── orchestration.md
-    │   └── memory.md
+    │   ├── memory.md
+    │   └── graphify.md
     └── scripts/
         ├── workspace.py
         ├── memory_mcp.py
@@ -209,9 +213,9 @@ python -m unittest discover -s ai-workspace-setup/scripts -v
 python tools/package_skill.py
 ```
 
-La suite incluye 14 pruebas, con bóvedas temporales (no usa tus notas reales). Comprueba planes sin escritura, idempotencia, rutas personalizadas, conservación de instrucciones, respaldo, orquestación y el protocolo MCP de lectura. Una prueba de enlaces simbólicos puede omitirse si el entorno no permite crear enlaces.
+La suite incluye pruebas, con bóvedas temporales (no usa tus notas reales). Comprueba planes sin escritura, idempotencia, rutas personalizadas, conservación de instrucciones, respaldo, orquestación y el protocolo MCP de lectura. Una prueba de enlaces simbólicos puede omitirse si el entorno no permite crear enlaces.
 
-Se incluye un workflow de GitHub Actions para ejecutar las pruebas con Python 3.11 y 3.13 en Windows, Linux y macOS, y generar/verificar el ZIP. El resultado real de la matriz se conocerá al ejecutarse en GitHub. Las pruebas locales no certifican las conexiones OAuth ni los clientes remotos.
+Se incluye un workflow de GitHub Actions para ejecutar las pruebas con Python 3.14.11 y 3.15.3 en Windows, Linux y macOS, y generar/verificar el ZIP byte a byte con el instalador versionado. El resultado real de la matriz se conocerá al ejecutarse en GitHub. CI incluye una prueba de Graphify 0.9.132 sobre código sintético en Linux/Python 3.14 sin backend LLM ni hooks. Las pruebas locales no certifican las conexiones OAuth ni los clientes remotos.
 
 ## Seguridad y privacidad
 
@@ -226,6 +230,7 @@ Se incluye un workflow de GitHub Actions para ejecutar las pruebas con Python 3.
 - [Plataformas y modelos](ai-workspace-setup/references/platforms.md)
 - [Conectores oficiales](ai-workspace-setup/references/connectors.md)
 - [Subagentes, orquestación y Ponytail](ai-workspace-setup/references/orchestration.md)
+- [Graphify opcional](ai-workspace-setup/references/graphify.md)
 - [Obsidian y MCP](ai-workspace-setup/references/memory.md)
 - [Contribuir](CONTRIBUTING.md)
 - [Cambios](CHANGELOG.md)

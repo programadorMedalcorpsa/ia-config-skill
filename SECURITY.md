@@ -16,3 +16,6 @@ El servidor valida rutas y restringe categorías, tipos de archivo y tamaño de 
 ## Reporte de vulnerabilidades
 
 Si detectas una vulnerabilidad, informa al mantenedor por un canal privado autorizado (por ejemplo, el mecanismo de reporte privado de seguridad de GitHub si está habilitado). No publiques tokens, datos de bóvedas ni pasos que incluyan información confidencial. Incluye versión, entorno, impacto y reproducción mínima con datos ficticios.
+
+## Graphify y versiones
+No compartir índices, logs de consultas ni archivos de configuración privada. Usar modo solo código y backend desactivado, con exclusiones revisadas y autorización explícita; no indexar la bóveda. La comparación Python con parches de diciembre de 2026 no garantiza ausencia de vulnerabilidades: revisar avisos oficiales antes de la instalación. No reducir controles de confianza o Auto Mode. El MCP sigue siendo local stdio, exclusivamente lectura.
