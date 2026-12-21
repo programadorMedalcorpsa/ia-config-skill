@@ -26,3 +26,9 @@ Fuentes oficiales:
 - https://developers.openai.com/codex/guides/agents-md
 - https://developers.openai.com/codex/mcp
 - https://help.obsidian.md/Files+and+folders/Manage+vaults
+
+## Python y arquitectura (21-12-2026)
+Preferir Python 3.14.11 (o parche posterior verificado); CI prueba también 3.15.3. Scripts compatibles con 3.11+, pero evitar ramas o parches sin soporte: 3.11.18, 3.12.16 y 3.13.18 son referencias de seguridad publicadas en octubre; algunas ramas solo ofrecen código fuente, no instaladores oficiales nuevos. No compilar ni actualizar sin autorización. El diagnóstico es una comparación con la referencia de diciembre, no una certificación de seguridad ni una verificación en tiempo real. Para Graphify utilizar Python 3.14 aislado.
+- En macOS, el diagnóstico distingue Apple Silicon nativo, proceso Intel bajo Rosetta, Intel físico y estado desconocido mediante platform y sysctl. Solo informa el proceso Python y el hardware observado; comprobar el cliente por separado.
+- OpenAI anunció el fin del soporte oficial para ChatGPT Desktop, Codex CLI (incluido exec) y extensión IDE en Mac Intel el 15-01-2027. No significa que se desactiven las instalaciones existentes. Si el equipo es Apple Silicon y ejecuta un cliente Intel, recomendar versión nativa; en Intel, web para chat o equipo compatible; consultar TI. No afecta automáticamente a Claude.
+Fuentes: https://blog.python.org/2026/12/python-3153-31411/ ; https://blog.python.org/2026/10/python-3152-31410-31318-31216-31118/ ; https://help.openai.com/en/articles/20001756-end-of-intel-mac-support-for-chatgpt-and-codex

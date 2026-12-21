@@ -2,7 +2,7 @@
 Fecha de verificación documental: 18-12-2026. Obsidian almacena notas en una carpeta local denominada bóveda. Esta skill no necesita instalar plugins dentro de Obsidian, ni acceder a todo el vault. Confirmar ubicación, dueño y alcance.
 
 ## Inicializar
-En el **equipo del usuario**, usar Python 3.9+ confirmado. Si no está instalado, ofrecer la instalación oficial y pedir aprobación. En Windows, PowerShell: sustituir ruta y carpeta de la skill por valores reales. La ruta de la bóveda no tiene un valor predeterminado: cada usuario elige una ruta absoluta existente, incluida otra unidad o carpeta con espacios. Si tiene varias bóvedas, confirmar una sola para la memoria compartida.
+En el **equipo del usuario**, usar Python 3.14 actualizado recomendado (scripts compatibles con 3.11+). Si no está instalado, ofrecer la instalación oficial y pedir aprobación. En Windows, PowerShell: sustituir ruta y carpeta de la skill por valores reales. La ruta de la bóveda no tiene un valor predeterminado: cada usuario elige una ruta absoluta existente, incluida otra unidad o carpeta con espacios. Si tiene varias bóvedas, confirmar una sola para la memoria compartida.
 ```powershell
 $vault = Read-Host "Ruta absoluta de la bóveda"
 $script = "C:\ruta\ai-workspace-setup\scripts\workspace.py"
@@ -74,3 +74,7 @@ Fuentes oficiales:
 - https://developers.openai.com/api/docs/guides/secure-mcp-tunnels
 - https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
 - https://support.claude.com/es/articles/11175166-introduccion-a-los-conectores-personalizados-con-mcp-remoto
+
+## Compatibilidad MCP 1.1.0
+El servidor stdio admite discovery sin handshake para MCP 2026-07-28: `server/discover`, versión en `params._meta["io.modelcontextprotocol/protocolVersion"]` y resultado final `resultType: complete`. Rechaza revisiones modernas desconocidas con -32022 y lista de versiones. Mantiene el handshake `initialize` de 2025-11-25 y revisiones anteriores compatibles (2025-06-18, 2025-03-26, 2024-11-05). No agrega servicios HTTP, sincronización ni escritura. Validar con el cliente real antes de afirmar interoperabilidad.
+Fuente: https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning
