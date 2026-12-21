@@ -8,6 +8,7 @@ from pathlib import Path
 import platform
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 
@@ -240,15 +241,58 @@ def orchestrate(apply=False):
                           "Reglas de Orquestación")
 
 
+def mac_sysctl(key):
+    """Read a fixed local system property, never a PATH-resolved command."""
+    try:
+        return subprocess.run(["/usr/sbin/sysctl", "-n", key], capture_output=True,
+                              text=True, timeout=2, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def architecture():
+    system, machine = platform.system(), platform.machine().lower()
+    result = {"process_arch": machine or "unknown", "hardware": "unknown",
+              "translation": "not-applicable", "client_arch": "unknown"}
+    if system != "Darwin":
+        return result
+    result["translation"] = "unknown"
+    translated = mac_sysctl("sysctl.proc_translated")
+    arm = mac_sysctl("hw.optional.arm64")
+    if machine in ("arm64", "aarch64"):
+        result.update(hardware="apple-silicon", translation="native",
+                      openai_support="verify-native-client")
+    elif machine in ("x86_64", "amd64") and (translated == "1" or arm == "1"):
+        result.update(hardware="apple-silicon", translation="rosetta" if translated == "1" else "unknown",
+                      openai_support="verify-native-client")
+    elif machine in ("x86_64", "amd64") and arm == "0" and translated != "1":
+        result.update(hardware="intel", translation="native",
+                      openai_support="intel-official-support-ends-2027-01-15")
+    else:
+        result["openai_support"] = "hardware-unconfirmed"
+    return result
+
+
+def python_status():
+    major, minor, patch = sys.version_info[:3]
+    minimum = {(3, 11): 18, (3, 12): 16, (3, 13): 18, (3, 14): 11, (3, 15): 3}
+    baseline = minimum.get((major, minor))
+    if baseline is None:
+        return "unsupported-or-unverified-series"
+    return "below-2026-12-security-baseline" if patch < baseline else "meets-2026-12-baseline"
+
+
 def diagnose(vault=None):
     # Presence only. Do not read environment secrets or config/plugin contents.
     result = {
         "system": platform.system(), "python": platform.python_version(),
-        "installed_commands": {name: bool(shutil.which(name)) for name in ("codex", "claude", "obsidian", "node")},
+        "architecture": architecture(), "python_security": python_status(),
+        "installed_commands": {name: bool(shutil.which(name)) for name in ("codex", "claude", "obsidian", "node", "graphify", "uv")},
         "active_provider": "unknown", "active_client": "unknown", "active_model": "unknown",
         "obsidian": "not-confirmed", "ponytail": "check-client-plugin-list",
         "subagents": "check-client-agent-list", "connectors": "check-client-catalog-and-auth"
     }
+    result["graphify"] = "command-found; registration-and-version-unverified" if result["installed_commands"]["graphify"] else "command-not-found; installation-unconfirmed"
     if vault:
         try:
             v = vault_root(vault)

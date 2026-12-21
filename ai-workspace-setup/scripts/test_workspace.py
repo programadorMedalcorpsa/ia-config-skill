@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import workspace as w
-from memory_mcp import Memory, dispatch
+from memory_mcp import Memory, dispatch, MODERN, VERSION_KEY, VERSIONS
 
 
 class WorkspaceTest(unittest.TestCase):
@@ -155,6 +155,92 @@ class WorkspaceTest(unittest.TestCase):
         p.write_bytes(b"x" * (w.MAX_NOTE + 1))
         with self.assertRaises(ValueError):
             m.read("03-Knowledge/SQL.md")
+
+    def test_graphify_diagnose_presence_only(self):
+        for present in (True, False):
+            with patch.object(w.shutil, "which", side_effect=lambda name: "/bin/graphify" if present and name == "graphify" else None):
+                d = w.diagnose()
+            self.assertEqual(d["installed_commands"]["graphify"], present)
+            self.assertIn("unverified" if present else "unconfirmed", d["graphify"])
+            self.assertEqual(d["active_provider"], "unknown")
+
+    def test_architecture_darwin(self):
+        cases = [
+            ("arm64", None, "1", "apple-silicon", "native"),
+            ("x86_64", "1", "1", "apple-silicon", "rosetta"),
+            ("x86_64", None, "0", "intel", "native"),
+            ("x86_64", None, None, "unknown", "unknown"),
+        ]
+        for machine, translated, arm, hardware, mode in cases:
+            with self.subTest(machine=machine, translated=translated, arm=arm):
+                with patch.object(w.platform, "system", return_value="Darwin"), \
+                     patch.object(w.platform, "machine", return_value=machine), \
+                     patch.object(w, "mac_sysctl", side_effect=[translated, arm]):
+                    result = w.architecture()
+                self.assertEqual((result["hardware"], result["translation"]), (hardware, mode))
+                self.assertEqual(result["client_arch"], "unknown")
+
+    def test_architecture_non_mac_no_sysctl(self):
+        with patch.object(w.platform, "system", return_value="Windows"), patch.object(w, "mac_sysctl") as sysctl:
+            self.assertEqual(w.architecture()["translation"], "not-applicable")
+            sysctl.assert_not_called()
+
+    def test_python_security_baseline(self):
+        for version, expected in [((3, 11, 9), "below-2026-12-security-baseline"),
+                                  ((3, 14, 11), "meets-2026-12-baseline"),
+                                  ((3, 15, 3), "meets-2026-12-baseline"),
+                                  ((3, 9, 99), "unsupported-or-unverified-series")]:
+            with patch.object(w.sys, "version_info", version):
+                self.assertEqual(w.python_status(), expected)
+
+    def test_modern_discovery_and_direct_requests(self):
+        root = self.initialized()
+        mem = Memory(self.vault)
+        def request(method, params=None):
+            return dispatch({"jsonrpc": "2.0", "id": 1, "method": method,
+                             "params": params or {}}, mem)
+        discovery = request("server/discover")["result"]
+        self.assertEqual(discovery["resultType"], "complete")
+        self.assertEqual(discovery["supportedVersions"], list(VERSIONS))
+        self.assertEqual(discovery["cacheScope"], "private")
+        self.assertEqual(discovery["_meta"]["io.modelcontextprotocol/serverInfo"]["version"], "1.1.0")
+        metadata = {"_meta": {VERSION_KEY: MODERN, "io.modelcontextprotocol/clientCapabilities": {}}}
+        self.assertEqual(request("ping", metadata)["result"]["resultType"], "complete")
+        listed = request("tools/list", metadata)["result"]
+        self.assertEqual({x["name"] for x in listed["tools"]}, {"memory_read", "memory_search"})
+        self.assertEqual(listed["resultType"], "complete")
+        original = (root / "MEMORY.md").read_bytes()
+        for path, error in [("MEMORY.md", False), ("../existing.md", True)]:
+            res = request("tools/call", dict(metadata, name="memory_read", arguments={"path": path}))["result"]
+            self.assertEqual(res["isError"], error)
+            self.assertEqual(res["resultType"], "complete")
+        res = request("tools/call", dict(metadata, name="memory_write", arguments={}))["result"]
+        self.assertTrue(res["isError"])
+        self.assertEqual((root / "MEMORY.md").read_bytes(), original)
+
+    def test_modern_unsupported_and_malformed(self):
+        self.initialized()
+        mem = Memory(self.vault)
+        for version in ("1900-01-01", "2099-01-01"):
+            res = dispatch({"jsonrpc": "2.0", "id": 2, "method": "tools/list",
+                            "params": {"_meta": {VERSION_KEY: version}}}, mem)
+            self.assertEqual(res["error"]["code"], -32022)
+            self.assertEqual(res["error"]["data"], {"supported": list(VERSIONS), "requested": version})
+        for metadata in ([], {VERSION_KEY: None}, {VERSION_KEY: []}):
+            res = dispatch({"jsonrpc": "2.0", "id": 3, "method": "tools/list",
+                           "params": {"_meta": metadata}}, mem)
+            self.assertEqual(res["error"]["code"], -32602)
+        self.assertNotIn("resultType", dispatch({"jsonrpc": "2.0", "id": 4, "method": "tools/list"}, mem)["result"])
+
+    def test_modern_stdio_without_initialize(self):
+        self.initialized()
+        script = Path(__file__).with_name("memory_mcp.py")
+        req = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {
+            "_meta": {VERSION_KEY: MODERN, "io.modelcontextprotocol/clientCapabilities": {}}}}
+        proc = subprocess.run([sys.executable, str(script), "--vault", str(self.vault)],
+                              input=json.dumps(req) + "\n", text=True, capture_output=True, check=True)
+        self.assertEqual(json.loads(proc.stdout)["result"]["resultType"], "complete")
+        self.assertEqual(proc.stderr, "")
 
     def test_mcp_stdio_handshake_and_read(self):
         self.initialized()

@@ -8,7 +8,11 @@ import sys
 
 from workspace import CATEGORIES, MAX_NOTE, memory_root, safe_path
 
-VERSIONS = ("2025-03-26", "2025-06-18", "2025-11-25", "2024-11-05")
+MODERN = "2026-07-28"
+LEGACY = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+VERSIONS = (MODERN,) + LEGACY
+VERSION_KEY = "io.modelcontextprotocol/protocolVersion"
+SERVER_INFO = {"name": "obsidian-memory-readonly", "version": "1.1.0"}
 MAX_FILES = 2000
 MAX_SCAN_BYTES = 4 * 1024 * 1024
 MAX_TEXT = 16000
@@ -104,16 +108,33 @@ def dispatch(message, memory):
     if "id" not in message:
         return None  # notification
     id_ = message["id"]
+    if type(id_) not in (str, int) or not isinstance(message.get("method"), str):
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
     method, p = message.get("method"), message.get("params", {})
     base = {"jsonrpc": "2.0", "id": id_}
     try:
         if not isinstance(p, dict):
             raise ValueError("Invalid params")
-        if method == "initialize":
+        meta = p.get("_meta", {})
+        if not isinstance(meta, dict):
+            raise ValueError("Invalid metadata")
+        modern = VERSION_KEY in meta
+        if modern:
+            version = meta[VERSION_KEY]
+            if not isinstance(version, str):
+                raise ValueError("Invalid protocol version")
+            if version != MODERN:
+                return dict(base, error={"code": -32022, "message": "Unsupported protocol version",
+                                         "data": {"supported": list(VERSIONS), "requested": version}})
+        if method == "server/discover":
+            modern = True
+            payload = {"supportedVersions": list(VERSIONS), "capabilities": {"tools": {}},
+                       "ttlMs": 0, "cacheScope": "private",
+                       "_meta": {"io.modelcontextprotocol/serverInfo": SERVER_INFO}}
+        elif method == "initialize" and not modern:
             version = p.get("protocolVersion")
-            payload = {"protocolVersion": version if version in VERSIONS else VERSIONS[2],
-                       "capabilities": {"tools": {}},
-                       "serverInfo": {"name": "obsidian-memory-readonly", "version": "1.0.0"}}
+            payload = {"protocolVersion": version if version in LEGACY else LEGACY[0],
+                       "capabilities": {"tools": {}}, "serverInfo": SERVER_INFO}
         elif method == "ping":
             payload = {}
         elif method == "tools/list":
@@ -139,6 +160,8 @@ def dispatch(message, memory):
                                        else "Nota no accesible."}, True)
         else:
             return dict(base, error={"code": -32601, "message": "Method not found"})
+        if modern:
+            payload["resultType"] = "complete"
         return dict(base, result=payload)
     except (TypeError, ValueError):
         return dict(base, error={"code": -32602, "message": "Invalid params"})
