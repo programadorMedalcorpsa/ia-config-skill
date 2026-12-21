@@ -10,6 +10,7 @@ Skill multiplataforma para diagnosticar y configurar un entorno de asistentes de
 
 - Detecta el proveedor, cliente, modelo efectivo y capacidades disponibles, sin confundir una instalación local con una sesión activa.
 - Diagnostica Atlassian (Jira/Confluence), Coda y Superhuman Docs. Conserva las conexiones existentes y solicita aprobación antes de incorporar una nueva.
+- Incluye el perfil de programación C# BP_C# V2.0 - 2022 (254 reglas), de aplicación exclusiva a C# y validación con SonarQube cuando esté autorizado.
 - Diagnostica Graphify opcional para consultas de código local; no indexa la bóveda ni instala sin permiso.
 - Verifica Ponytail en Claude Code y Codex. Conserva plugins, hooks y subagentes existentes.
 - Aplica opcionalmente una política específica de Claude Code: Sonnet como arquitecto principal, Explore con Haiku para toda exploración y respuestas breves. Comprueba los modelos efectivos; no los cambia automáticamente.
@@ -230,6 +231,7 @@ Se incluye un workflow de GitHub Actions para ejecutar las pruebas con Python 3.
 - [Plataformas y modelos](ai-workspace-setup/references/platforms.md)
 - [Conectores oficiales](ai-workspace-setup/references/connectors.md)
 - [Subagentes, orquestación y Ponytail](ai-workspace-setup/references/orchestration.md)
+- [Política de programación para C#](ai-workspace-setup/references/csharp.md)
 - [Graphify opcional](ai-workspace-setup/references/graphify.md)
 - [Obsidian y MCP](ai-workspace-setup/references/memory.md)
 - [Contribuir](CONTRIBUTING.md)

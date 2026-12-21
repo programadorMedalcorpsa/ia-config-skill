@@ -1,6 +1,7 @@
 # Registro de cambios
 
 ## 1.1.0 — candidata, pendiente de aprobación
+- Perfil C# BP_C# V2.0 - 2022: 254 reglas, XML exacto, consulta por identificador/severidad y guía de uso; no se aplica a otros lenguajes.
 - Graphify optativo: diagnóstico de comando, instalación aislada guiada y consultas de código local con alcance y consentimiento.
 - MCP 2026-07-28: discovery, metadatos por solicitud, resultado completo y rechazo explícito de versiones no compatibles; handshake legado conservado.
 - Arquitectura macOS y Rosetta, estado Python respecto a referencias de seguridad y aviso de soporte Intel.

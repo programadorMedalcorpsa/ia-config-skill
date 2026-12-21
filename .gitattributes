@@ -5,3 +5,6 @@
 *.yml text eol=lf
 *.svg text eol=lf
 *.zip -text
+
+# Preserve original imported profile byte for byte.
+ai-workspace-setup/references/csharp-quality-profile.xml -text
